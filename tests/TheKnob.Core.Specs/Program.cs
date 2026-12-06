@@ -19,7 +19,7 @@ inverted.ApplyDetent(1, epoch);
 Check(inverted.Current.Position < 0, "direction inversion reverses clockwise input");
 
 var hybrid = new SteeringEngine(new SteeringSettings { CenteringMode = CenteringMode.Hybrid, CenterReturnDelayMilliseconds = 180, CenterReturnSpeedPercentPerSecond = 100, DeadzonePercent = 0 });
-hybrid.ApplyDetent(1, epoch);
+for (var i = 0; i < 10; i++) hybrid.ApplyDetent(1, epoch.AddMilliseconds(i * 5));
 var held = hybrid.Tick(epoch.AddMilliseconds(100));
 Check(!held.IsReturning, "hybrid mode waits for the configured idle delay");
 var returning = hybrid.Tick(epoch.AddMilliseconds(250));
