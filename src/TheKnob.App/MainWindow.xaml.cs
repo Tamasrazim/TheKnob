@@ -175,7 +175,7 @@ public partial class MainWindow : Window
 
     private void Hook_Detent(int direction, string label)
     {
-        Dispatcher.InvokeAsync(()
+        Dispatcher.InvokeAsync(() =>
         {
             var now = DateTime.Now.ToString("HH:mm:ss.fff");
             InputEventsList.Items.Insert(0, $"{now}   {label,-12}   {(direction > 0 ? "RIGHT  +1" : "LEFT   -1")}");
@@ -252,6 +252,7 @@ public partial class MainWindow : Window
 
     private void ApplySettingsButton_Click(object sender, RoutedEventArgs e)
     {
+        _outputFaulted = false;
         ReadControlsIntoSettings();
         _engine.UpdateSettings(_settings);
         UpdateSettingLabels();
@@ -291,6 +292,7 @@ public partial class MainWindow : Window
             var loaded = JsonSerializer.Deserialize<SteeringSettings>(File.ReadAllText(path), _json);
             if (loaded is null) throw new InvalidDataException("Profile is empty.");
             loaded.Normalize();
+            _outputFaulted = false;
             _settings = loaded;
             _engine.UpdateSettings(_settings);
             PopulateControls();
