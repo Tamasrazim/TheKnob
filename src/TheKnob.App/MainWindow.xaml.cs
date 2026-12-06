@@ -53,7 +53,10 @@ public partial class MainWindow : Window
                 if (loaded is not null) { loaded.Normalize(); return loaded; }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            App.WriteDiagnostic("Settings load failed; defaults will be used: " + ex);
+        }
         var defaults = new SteeringSettings();
         defaults.Normalize();
         return defaults;
@@ -87,7 +90,11 @@ public partial class MainWindow : Window
         UpdateSettingLabels();
     }
 
-    private void SettingChanged(object sender, RoutedEventArgs e)
+    private void SettingChanged(object sender, RoutedEventArgs e) => ApplyControlSettings();
+
+    private void TextSettingChanged(object sender, TextChangedEventArgs e) => ApplyControlSettings();
+
+    private void ApplyControlSettings()
     {
         if (_loading || SensitivitySlider is null) return;
         _outputFaulted = false;
@@ -120,13 +127,25 @@ public partial class MainWindow : Window
         _settings.RightKey = string.IsNullOrWhiteSpace(RightKeyBox.Text) ? "D" : RightKeyBox.Text.Trim();
         if (int.TryParse(VJoyIdBox.Text, out var id)) _settings.VJoyDeviceId = id;
         _settings.Normalize();
+
+        // Keep the visible key fields in sync when normalization rejects duplicate keys.
+        if (!string.Equals(LeftKeyBox.Text, _settings.LeftKey, StringComparison.Ordinal)
+            || !string.Equals(RightKeyBox.Text, _settings.RightKey, StringComparison.Ordinal))
+        {
+            var wasLoading = _loading;
+            _loading = true;
+            LeftKeyBox.Text = _settings.LeftKey;
+            RightKeyBox.Text = _settings.RightKey;
+            _loading = wasLoading;
+        }
     }
 
     private void UpdateSettingLabels()
     {
         SensitivityValue.Text = $"{_settings.SensitivityPercent:0}%";
         DetentsValue.Text = _settings.DetentsPerRevolution.ToString();
-        TurnsValue.Text = $"{_settings.KnobTurnsToFullLock:0.00} turns";
+        var effectiveDetents = _settings.DetentsToFullLock / (_settings.SensitivityPercent / 100.0);
+        TurnsValue.Text = $"{_settings.KnobTurnsToFullLock:0.00} turns · {Math.Ceiling(effectiveDetents):0} detents";
         MaxAngleValue.Text = $"{_settings.MaximumSteeringAngleDegrees:0}°";
         DeadzoneValue.Text = $"{_settings.DeadzonePercent:0.0}%";
         DelayValue.Text = $"{_settings.CenterReturnDelayMilliseconds} ms";
@@ -142,6 +161,7 @@ public partial class MainWindow : Window
     private void StartCapture()
     {
         ReadControlsIntoSettings();
+        _engine.UpdateSettings(_settings);
         try
         {
             _hook.Start();
@@ -269,19 +289,65 @@ public partial class MainWindow : Window
     private void SaveSettingsButton_Click(object sender, RoutedEventArgs e)
     {
         ReadControlsIntoSettings();
+        _engine.UpdateSettings(_settings);
         var path = Path.Combine(_appDirectory, "settings.json");
-        File.WriteAllText(path, JsonSerializer.Serialize(_settings, _json));
-        FooterStatus.Text = $"Settings saved · {path}";
+        try
+        {
+            WriteJsonAtomically(path, _settings);
+            UpdateSettingLabels();
+            FooterStatus.Text = $"Settings saved · {path}";
+        }
+        catch (Exception ex)
+        {
+            App.WriteDiagnostic("Settings save failed: " + ex);
+            FooterStatus.Text = $"Could not save settings · {ex.Message}";
+        }
     }
 
     private void SaveProfileButton_Click(object sender, RoutedEventArgs e)
     {
         ReadControlsIntoSettings();
+        _engine.UpdateSettings(_settings);
         var name = SafeProfileName(ProfileNameBox.Text);
         var folder = Path.Combine(_appDirectory, "profiles");
-        Directory.CreateDirectory(folder);
-        File.WriteAllText(Path.Combine(folder, name + ".json"), JsonSerializer.Serialize(_settings, _json));
-        FooterStatus.Text = $"Profile saved · {name}";
+        var path = Path.Combine(folder, name + ".json");
+        try
+        {
+            WriteJsonAtomically(path, _settings);
+            UpdateSettingLabels();
+            FooterStatus.Text = $"Profile saved · {name}";
+        }
+        catch (Exception ex)
+        {
+            App.WriteDiagnostic($"Profile save failed ({name}): " + ex);
+            FooterStatus.Text = $"Could not save profile · {ex.Message}";
+        }
+    }
+
+    private void WriteJsonAtomically<T>(string path, T value)
+    {
+        var directory = Path.GetDirectoryName(path);
+        if (string.IsNullOrWhiteSpace(directory))
+            throw new InvalidOperationException("The settings path has no parent directory.");
+
+        Directory.CreateDirectory(directory);
+        var temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(temporaryPath, JsonSerializer.Serialize(value, _json));
+            File.Move(temporaryPath, path, overwrite: true);
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
+            }
+            catch (Exception cleanupError)
+            {
+                App.WriteDiagnostic("Temporary settings cleanup failed: " + cleanupError.Message);
+            }
+        }
     }
 
     private void LoadProfileButton_Click(object sender, RoutedEventArgs e)

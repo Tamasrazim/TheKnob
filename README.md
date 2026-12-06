@@ -12,6 +12,13 @@ A Windows rotary-steering utility. It turns a keyboard volume knob into a bounde
 - Local JSON settings and named profiles.
 - One-revolution calibration helper.
 
+## Project docs
+
+- [Product specification](docs/PRODUCT-SPEC.md)
+- [Steering math and tuning](docs/STEERING-MATH.md)
+- [Input bridge and hardware roadmap](docs/INPUT-BRIDGE.md)
+- [QA test plan](docs/QA-TEST-PLAN.md)
+
 ## Important input limitation
 
 This first build listens for the Windows low-level keyboard events VK_VOLUME_UP and VK_VOLUME_DOWN using WH_KEYBOARD_LL. It does not yet parse raw HID Consumer Control reports or identify which physical device sent a volume event. While capture is enabled, it suppresses standard Volume Up/Down keyboard events system-wide so Windows volume does not change. Other volume keys/remotes may therefore be intercepted too.

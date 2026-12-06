@@ -83,7 +83,7 @@
                             <Slider x:Name="SensitivitySlider" Minimum="10" Maximum="400" Value="100" ValueChanged="SettingChanged"/>
                             <DockPanel><TextBlock Text="Detents per revolution"/><TextBlock x:Name="DetentsValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
                             <Slider x:Name="DetentsSlider" Minimum="4" Maximum="120" Value="24" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="SettingChanged"/>
-                            <DockPanel><TextBlock Text="Knob turns to full lock"/><TextBlock x:Name="TurnsValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
+                            <DockPanel><TextBlock Text="Turns from centre to full lock"/><TextBlock x:Name="TurnsValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
                             <Slider x:Name="TurnsSlider" Minimum="0.25" Maximum="12" Value="1.5" ValueChanged="SettingChanged"/>
                             <DockPanel><TextBlock Text="Maximum steering angle"/><TextBlock x:Name="MaxAngleValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
                             <Slider x:Name="MaxAngleSlider" Minimum="90" Maximum="1080" Value="540" ValueChanged="SettingChanged"/>
@@ -110,11 +110,11 @@
                             <ComboBox x:Name="OutputCombo" SelectionChanged="SettingChanged">
                                 <ComboBoxItem Content="Disabled"/><ComboBoxItem Content="Keyboard"/><ComboBoxItem Content="vJoy DirectInput"/>
                             </ComboBox>
-                            <TextBlock Text="Left key"/><TextBox x:Name="LeftKeyBox" Text="A"/>
-                            <TextBlock Text="Right key"/><TextBox x:Name="RightKeyBox" Text="D"/>
+                            <TextBlock Text="Left key"/><TextBox x:Name="LeftKeyBox" Text="A" TextChanged="TextSettingChanged"/>
+                            <TextBlock Text="Right key"/><TextBox x:Name="RightKeyBox" Text="D" TextChanged="TextSettingChanged"/>
                             <DockPanel Margin="0,12,0,0"><TextBlock Text="Keyboard activation threshold"/><TextBlock x:Name="ThresholdValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
                             <Slider x:Name="ThresholdSlider" Minimum="1" Maximum="40" Value="8" ValueChanged="SettingChanged"/>
-                            <TextBlock Text="vJoy device ID"/><TextBox x:Name="VJoyIdBox" Text="1"/>
+                            <TextBlock Text="vJoy device ID"/><TextBox x:Name="VJoyIdBox" Text="1" TextChanged="TextSettingChanged"/>
                             <TextBlock Text="CALIBRATION" FontSize="15" FontWeight="SemiBold" Margin="0,24,0,8"/>
                             <TextBlock Text="Turn the knob exactly one full revolution between the two button presses." Foreground="#969CA7" TextWrapping="Wrap" FontSize="12"/>
                             <Button x:Name="CalibrationButton" Content="START ONE-REVOLUTION CALIBRATION" Click="CalibrationButton_Click" Margin="0,12,0,5"/>
