@@ -59,7 +59,14 @@ public sealed class KeyboardOutput : IDisposable
     public void Dispose() { if (_disposed) return; Release(); _disposed = true; }
 
     [StructLayout(LayoutKind.Sequential)] private struct NativeInput { public uint Type; public InputUnion Union; }
-    [StructLayout(LayoutKind.Explicit)] private struct InputUnion { [FieldOffset(0)] public KeyboardInput Keyboard; }
+    [StructLayout(LayoutKind.Explicit)]
+    private struct InputUnion
+    {
+        [FieldOffset(0)] public KeyboardInput Keyboard;
+        [FieldOffset(0)] public MouseInput Mouse; // Keeps sizeof(INPUT) correct on both x86 and x64.
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MouseInput { public int Dx, Dy; public uint MouseData, Flags, Time; public nuint ExtraInfo; }
     [StructLayout(LayoutKind.Sequential)]
     private struct KeyboardInput { public ushort VirtualKey, ScanCode; public uint Flags, Time; public nuint ExtraInfo; }
     [DllImport("user32.dll", SetLastError = true)]
