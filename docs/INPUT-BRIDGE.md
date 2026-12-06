@@ -44,3 +44,14 @@ Do not assume every keyboard knob reports the same HID usage or event format. Th
 - Clockwise and counter-clockwise directions are consistent.
 - Stopping capture removes the hook.
 - Device-specific mode ignores events from every unselected device.
+
+
+## Windows and HID references
+
+- [Raw Input overview — Microsoft Learn](https://learn.microsoft.com/windows/win32/inputdev/about-raw-input)
+- [Using Raw Input — Microsoft Learn](https://learn.microsoft.com/windows/win32/inputdev/using-raw-input)
+- [RAWINPUTDEVICE and registration flags — Microsoft Learn](https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-rawinputdevice)
+- [GetRawInputData — Microsoft Learn](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getrawinputdata)
+- [USB HID Usage Tables — USB-IF](https://www.usb.org/sites/default/files/hut1_12.pdf)
+
+The HID Consumer page is Usage Page `0x0C`; Consumer Control is Usage `0x01`. Volume Increment and Volume Decrement appear as Consumer usages `0xE9` and `0xEA` respectively. These values describe the standard usages, but a keyboard's actual top-level collection and report layout still need to be inspected before parsing reports.

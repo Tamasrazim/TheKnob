@@ -5,11 +5,11 @@ A Windows rotary-steering utility. It turns a keyboard volume knob into a bounde
 ## Current build
 
 - Clockwise volume-key detents steer right; counter-clockwise detents steer left.
-- Configurable sensitivity, detents per revolution, turns from centre to full lock, maximum steering angle, deadzone and response curve.
+- Configurable sensitivity, detents per revolution, turns from centre to full lock, maximum steering angle, deadzone and response curve, with a live effective-detent readout.
 - Hybrid, spring and manual centering modes.
 - Live steering dial and event monitor.
 - Keyboard output (left/right keys) and optional vJoy DirectInput X-axis output.
-- Local JSON settings and named profiles.
+- Local JSON settings and named profiles, with atomic file replacement and visible save failures.
 - One-revolution calibration helper.
 
 ## Project docs
@@ -17,6 +17,9 @@ A Windows rotary-steering utility. It turns a keyboard volume knob into a bounde
 - [Product specification](docs/PRODUCT-SPEC.md)
 - [Steering math and tuning](docs/STEERING-MATH.md)
 - [Input bridge and hardware roadmap](docs/INPUT-BRIDGE.md)
+- [Hardware compatibility](docs/HARDWARE-COMPATIBILITY.md)
+- [Settings reference](docs/SETTINGS-REFERENCE.md)
+- [Build and diagnostics](docs/RELEASE-AND-SETUP.md)
 - [QA test plan](docs/QA-TEST-PLAN.md)
 
 ## Important input limitation
