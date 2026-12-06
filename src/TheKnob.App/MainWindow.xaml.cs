@@ -20,7 +20,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     private SteeringSettings _settings;
     private readonly SteeringEngine _engine;
-    private bool _loading, _capturing, _calibrating;
+    private bool _loading, _capturing, _calibrating, _outputFaulted;
     private int _calibrationEvents;
 
     public MainWindow()
@@ -84,6 +84,7 @@ public partial class MainWindow : Window
     private void SettingChanged(object sender, RoutedEventArgs e)
     {
         if (_loading || SensitivitySlider is null) return;
+        _outputFaulted = false;
         ReadControlsIntoSettings();
         _engine.UpdateSettings(_settings);
         UpdateSettingLabels();
@@ -138,6 +139,7 @@ public partial class MainWindow : Window
         try
         {
             _hook.Start();
+            _outputFaulted = false;
             _capturing = true;
             CaptureButton.Content = "STOP CAPTURE";
             StatusDot.Fill = new SolidColorBrush(Color.FromRgb(217, 255, 101));
@@ -154,6 +156,13 @@ public partial class MainWindow : Window
     private void StopCapture()
     {
         _capturing = false;
+        _outputFaulted = false;
+        if (_calibrating)
+        {
+            _calibrating = false;
+            CalibrationButton.Content = "START ONE-REVOLUTION CALIBRATION";
+            CalibrationStatus.Text = "Calibration cancelled because capture stopped.";
+        }
         _hook.Dispose();
         _keyboard.Release();
         _vjoy.Disconnect();
@@ -166,7 +175,7 @@ public partial class MainWindow : Window
 
     private void Hook_Detent(int direction, string label)
     {
-        Dispatcher.BeginInvoke(() =>
+        Dispatcher.InvokeAsync(()
         {
             var now = DateTime.Now.ToString("HH:mm:ss.fff");
             InputEventsList.Items.Insert(0, $"{now}   {label,-12}   {(direction > 0 ? "RIGHT  +1" : "LEFT   -1")}");
@@ -191,6 +200,7 @@ public partial class MainWindow : Window
 
     private void ApplyOutput(double axis)
     {
+        if (_outputFaulted) return;
         try
         {
             switch (_settings.OutputMode)
@@ -217,6 +227,7 @@ public partial class MainWindow : Window
         {
             _keyboard.Release();
             _vjoy.Disconnect();
+            _outputFaulted = true;
             OutputStatusText.Text = "Output error";
             FooterStatus.Text = ex.Message;
         }
