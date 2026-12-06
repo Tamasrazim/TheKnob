@@ -25,15 +25,21 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        App.WriteDiagnostic("MainWindow: entering constructor.");
         InitializeComponent();
+        App.WriteDiagnostic("MainWindow: XAML initialized.");
         Directory.CreateDirectory(_appDirectory);
         _settings = LoadSettings();
+        App.WriteDiagnostic("MainWindow: settings loaded.");
         _engine = new SteeringEngine(_settings);
         _hook.Detent += Hook_Detent;
+        App.WriteDiagnostic("MainWindow: steering engine and input bridge created.");
         PopulateControls();
+        App.WriteDiagnostic("MainWindow: controls populated.");
         _timer.Tick += Timer_Tick;
         _timer.Start();
         UpdateOutputLabel();
+        App.WriteDiagnostic("MainWindow: constructor complete.");
     }
 
     private SteeringSettings LoadSettings()
