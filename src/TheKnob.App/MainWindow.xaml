@@ -1,0 +1,153 @@
+<Window x:Class="TheKnob.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="THE KNOB" Width="1180" Height="820" MinWidth="980" MinHeight="700"
+        Background="#101216" Foreground="#F3F4F6" WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing">
+    <Grid Margin="24">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel Grid.Row="0" Margin="0,0,0,18">
+            <StackPanel>
+                <TextBlock Text="THE KNOB" FontSize="28" FontWeight="Bold"/>
+                <TextBlock Text="ROTARY STEERING CONTROLLER" Foreground="#969CA7" FontSize="11" Margin="2,3,0,0"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="#777D87" Margin="0,0,8,0"/>
+                <TextBlock x:Name="CaptureStatus" Text="CAPTURE OFF" Foreground="#B2B7C0" FontSize="11" VerticalAlignment="Center"/>
+                <Button x:Name="CaptureButton" Content="START CAPTURE" Click="CaptureButton_Click" Margin="20,0,0,0" Background="#D9FF65" Foreground="#12150C" FontWeight="Bold"/>
+            </StackPanel>
+        </DockPanel>
+        <TabControl Grid.Row="1" Background="#101216" BorderBrush="#30343C" Foreground="#F3F4F6">
+            <TabItem Header="DASHBOARD">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="16">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.9*"/></Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="#17191D" CornerRadius="15" Padding="22" Margin="0,0,12,0">
+                            <StackPanel>
+                                <TextBlock Text="LIVE STEERING" FontSize="12" Foreground="#969CA7" FontWeight="SemiBold"/>
+                                <Grid Height="290" Margin="0,16,0,12">
+                                    <Canvas Width="240" Height="240" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Ellipse Canvas.Left="20" Canvas.Top="20" Width="200" Height="200" Stroke="#454B55" StrokeThickness="8"/>
+                                        <Ellipse Canvas.Left="34" Canvas.Top="34" Width="172" Height="172" Stroke="#2C3139" StrokeThickness="1"/>
+                                        <Line X1="120" Y1="120" X2="120" Y2="34" Stroke="#D9FF65" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                                            <Line.RenderTransform><RotateTransform x:Name="WheelNeedleTransform" Angle="0" CenterX="120" CenterY="120"/></Line.RenderTransform>
+                                        </Line>
+                                        <Ellipse Canvas.Left="111" Canvas.Top="111" Width="18" Height="18" Fill="#D9FF65"/>
+                                        <TextBlock Canvas.Left="24" Canvas.Top="225" Text="LEFT" Foreground="#969CA7" FontSize="10"/>
+                                        <TextBlock Canvas.Left="190" Canvas.Top="225" Text="RIGHT" Foreground="#969CA7" FontSize="10"/>
+                                    </Canvas>
+                                </Grid>
+                                <TextBlock x:Name="AngleText" Text="0.0°" FontSize="42" FontWeight="Light" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="AxisText" Text="0.0%" FontSize="14" Foreground="#D9FF65" HorizontalAlignment="Center" Margin="0,2,0,18"/>
+                                <ProgressBar x:Name="SteeringBar" Height="8" Minimum="0" Maximum="100" Value="50" Background="#282D34" Foreground="#D9FF65"/>
+                                <DockPanel Margin="0,16,0,0">
+                                    <TextBlock Text="CENTRE" FontSize="10" Foreground="#969CA7"/>
+                                    <TextBlock x:Name="ReturnStatus" Text="NEUTRAL" FontSize="10" Foreground="#D9FF65" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <Border Background="#17191D" CornerRadius="15" Padding="18" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="INPUT ACTIVITY" Foreground="#969CA7" FontSize="11"/>
+                                    <TextBlock x:Name="EventCountText" Text="0" FontSize="34" FontWeight="Light" Margin="0,5,0,0"/>
+                                    <TextBlock x:Name="DirectionText" Text="Waiting for knob movement" Foreground="#969CA7" FontSize="12"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#17191D" CornerRadius="15" Padding="18" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="OUTPUT" Foreground="#969CA7" FontSize="11"/>
+                                    <TextBlock x:Name="OutputStatusText" Text="Disabled (safe mode)" FontSize="16" Margin="0,6,0,0"/>
+                                    <TextBlock Text="Choose an output mode in Steering Lab." Foreground="#969CA7" TextWrapping="Wrap" FontSize="11" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#17191D" CornerRadius="15" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="QUICK ACTIONS" Foreground="#969CA7" FontSize="11"/>
+                                    <Button Content="CENTRE STEERING" Click="CenterButton_Click" Margin="0,12,0,4"/>
+                                    <Button Content="SAVE SETTINGS" Click="SaveSettingsButton_Click" Margin="0,4"/>
+                                    <TextBlock Text="The knob has no physical centre. The virtual steering spring creates one in software." Foreground="#969CA7" FontSize="11" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="STEERING LAB">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="16">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                            <TextBlock Text="ROTATION" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                            <DockPanel><TextBlock Text="Sensitivity"/><TextBlock x:Name="SensitivityValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
+                            <Slider x:Name="SensitivitySlider" Minimum="10" Maximum="400" Value="100" ValueChanged="SettingChanged"/>
+                            <DockPanel><TextBlock Text="Detents per revolution"/><TextBlock x:Name="DetentsValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
+                            <Slider x:Name="DetentsSlider" Minimum="4" Maximum="120" Value="24" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="SettingChanged"/>
+                            <DockPanel><TextBlock Text="Knob turns to full lock"/><TextBlock x:Name="TurnsValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
+                            <Slider x:Name="TurnsSlider" Minimum="0.25" Maximum="12" Value="1.5" ValueChanged="SettingChanged"/>
+                            <DockPanel><TextBlock Text="Maximum steering angle"/><TextBlock x:Name="MaxAngleValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
+                            <Slider x:Name="MaxAngleSlider" Minimum="90" Maximum="1080" Value="540" ValueChanged="SettingChanged"/>
+                            <DockPanel><TextBlock Text="Deadzone"/><TextBlock x:Name="DeadzoneValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
+                            <Slider x:Name="DeadzoneSlider" Minimum="0" Maximum="20" Value="2" ValueChanged="SettingChanged"/>
+                            <TextBlock Text="CENTRING" FontSize="15" FontWeight="SemiBold" Margin="0,22,0,8"/>
+                            <TextBlock Text="Return behaviour"/>
+                            <ComboBox x:Name="CenteringCombo" SelectionChanged="SettingChanged">
+                                <ComboBoxItem Content="Hybrid"/><ComboBoxItem Content="Spring"/><ComboBoxItem Content="Manual"/>
+                            </ComboBox>
+                            <DockPanel><TextBlock Text="Return delay"/><TextBlock x:Name="DelayValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
+                            <Slider x:Name="DelaySlider" Minimum="0" Maximum="2000" Value="180" ValueChanged="SettingChanged"/>
+                            <DockPanel><TextBlock Text="Return speed"/><TextBlock x:Name="ReturnSpeedValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
+                            <Slider x:Name="ReturnSpeedSlider" Minimum="5" Maximum="600" Value="110" ValueChanged="SettingChanged"/>
+                            <TextBlock Text="Response curve"/>
+                            <ComboBox x:Name="CurveCombo" SelectionChanged="SettingChanged">
+                                <ComboBoxItem Content="Linear"/><ComboBoxItem Content="Precision"/><ComboBoxItem Content="Aggressive"/>
+                            </ComboBox>
+                            <CheckBox x:Name="InvertCheck" Content="Invert knob direction" Checked="SettingChanged" Unchecked="SettingChanged" Foreground="#F3F4F6" Margin="0,8"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="OUTPUT" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                            <TextBlock Text="Output mode"/>
+                            <ComboBox x:Name="OutputCombo" SelectionChanged="SettingChanged">
+                                <ComboBoxItem Content="Disabled"/><ComboBoxItem Content="Keyboard"/><ComboBoxItem Content="vJoy DirectInput"/>
+                            </ComboBox>
+                            <TextBlock Text="Left key"/><TextBox x:Name="LeftKeyBox" Text="A"/>
+                            <TextBlock Text="Right key"/><TextBox x:Name="RightKeyBox" Text="D"/>
+                            <DockPanel Margin="0,12,0,0"><TextBlock Text="Keyboard activation threshold"/><TextBlock x:Name="ThresholdValue" DockPanel.Dock="Right" Foreground="#D9FF65"/></DockPanel>
+                            <Slider x:Name="ThresholdSlider" Minimum="1" Maximum="40" Value="8" ValueChanged="SettingChanged"/>
+                            <TextBlock Text="vJoy device ID"/><TextBox x:Name="VJoyIdBox" Text="1"/>
+                            <TextBlock Text="CALIBRATION" FontSize="15" FontWeight="SemiBold" Margin="0,24,0,8"/>
+                            <TextBlock Text="Turn the knob exactly one full revolution between the two button presses." Foreground="#969CA7" TextWrapping="Wrap" FontSize="12"/>
+                            <Button x:Name="CalibrationButton" Content="START ONE-REVOLUTION CALIBRATION" Click="CalibrationButton_Click" Margin="0,12,0,5"/>
+                            <TextBlock x:Name="CalibrationStatus" Text="Not calibrated in this session." Foreground="#969CA7" TextWrapping="Wrap" FontSize="11"/>
+                            <TextBlock Text="PROFILES" FontSize="15" FontWeight="SemiBold" Margin="0,24,0,8"/>
+                            <TextBox x:Name="ProfileNameBox" Text="Default"/>
+                            <WrapPanel>
+                                <Button Content="SAVE PROFILE" Click="SaveProfileButton_Click"/>
+                                <Button Content="LOAD PROFILE" Click="LoadProfileButton_Click"/>
+                            </WrapPanel>
+                            <Button Content="APPLY SETTINGS" Click="ApplySettingsButton_Click" Margin="0,16,0,0"/>
+                            <TextBlock Text="Keyboard capture is global while active. Volume Up/Down events from any device may be intercepted." Foreground="#D9AD65" TextWrapping="Wrap" FontSize="11" Margin="0,20,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="INPUT MONITOR">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="WINDOWS MEDIA-KEY EVENTS" FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="The current input bridge listens for VK_VOLUME_UP and VK_VOLUME_DOWN. This is not raw HID device-level monitoring." Foreground="#969CA7" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <Button Content="CLEAR" DockPanel.Dock="Right" Click="ClearMonitorButton_Click"/>
+                    </DockPanel>
+                    <ListBox x:Name="InputEventsList" Grid.Row="1" Background="#17191D" BorderBrush="#30343C" Foreground="#F3F4F6" FontFamily="Consolas" FontSize="12"/>
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <DockPanel Grid.Row="2" Margin="2,14,2,0">
+            <TextBlock x:Name="FooterStatus" Text="Ready · output disabled" Foreground="#969CA7" FontSize="11"/>
+            <TextBlock Text=".NET 10 · Windows" Foreground="#656B75" FontSize="11" DockPanel.Dock="Right"/>
+        </DockPanel>
+    </Grid>
+</Window>

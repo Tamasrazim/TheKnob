@@ -1,0 +1,26 @@
+name: Build The Knob
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore TheKnob.sln
+      - run: dotnet build TheKnob.sln --configuration Release --no-restore
+      - name: Run steering engine specs
+        run: dotnet run --project tests/TheKnob.Core.Specs --configuration Release --no-build
+      - name: Publish win-x64
+        run: dotnet publish src/TheKnob.App/TheKnob.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TheKnob-win-x64
+          path: publish/
+          if-no-files-found: error
